@@ -17,6 +17,8 @@ import type { CSSProperties } from "react";
  *  - WHATSAPP_NUMBER / WHATSAPP_MESSAGE / INSTAGRAM_URL
  *  - CONDENSED_FONT / BODY_FONT: fontes do design system
  *  - caminhos dos stickers (public/stickers/...)
+ *  - CORNER_ANGLE e as classes -left/-right do CornerPaper (quanto o papel
+ *    fica empurrado para fora da seção)
  */
 
 const WHATSAPP_NUMBER = "5513996508185";
@@ -226,8 +228,13 @@ function InstagramIcon() {
 /**
  * Pedaço de papel pautado rasgado em forma de "triângulo" no cantinho inferior.
  * A borda rasgada desce em direção ao centro com CORNER_ANGLE (≈ 40°, medido na
- * imagem de referência). O retângulo gira em torno do ponto onde a borda encosta
- * na lateral da seção, então o corpo do papel sempre preenche o canto.
+ * imagem de referência). O retângulo gira em torno de um ponto de pivô.
+ *
+ * O pivô fica FORA da seção (-left / -right), então o canto do papel, as bordas
+ * laterais e a quina do retângulo ficam todos escondidos pelo overflow-hidden:
+ * só aparece a diagonal rasgada atravessando o canto. Para empurrar mais para
+ * fora, aumente o valor negativo de -left/-right; para mostrar mais papel,
+ * diminua-o (ou aumente a altura h-[...vw] do wrapper).
  */
 const CORNER_ANGLE = 40;
 
@@ -237,7 +244,7 @@ function CornerPaper({ side, inView }: { side: "left" | "right"; inView: boolean
     <div
       aria-hidden
       className={`pointer-events-none absolute bottom-0 z-[15] h-[22vw] w-px transition-all duration-1000 ease-out motion-reduce:transition-none md:h-[11vw] ${
-        isLeft ? "left-0" : "right-0"
+        isLeft ? "-left-[8vw] md:-left-[4vw]" : "-right-[8vw] md:-right-[4vw]"
       } ${inView ? "translate-y-0 opacity-100" : "translate-y-24 opacity-0"}`}
       style={{
         transitionDelay: "800ms",
@@ -264,9 +271,9 @@ function CornerPaper({ side, inView }: { side: "left" | "right"; inView: boolean
         >
           <div className={`absolute inset-y-0 w-px bg-red-400/40 ${isLeft ? "left-[18%]" : "right-[18%]"}`} />
         </div>
-        {/* fita atravessando a borda */}
+        {/* fita atravessando a borda (mais adiante na diagonal, para ficar inteira dentro da seção) */}
         <Tape
-          className={`-top-4 ${isLeft ? "left-[6vw] rotate-[78deg]" : "right-[6vw] -rotate-[78deg]"}`}
+          className={`-top-4 ${isLeft ? "left-[9vw] rotate-[78deg]" : "right-[9vw] -rotate-[78deg]"}`}
         />
       </div>
     </div>
