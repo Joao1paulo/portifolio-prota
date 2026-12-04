@@ -5,6 +5,7 @@ import NossaCausa from "@/components/NossaCausa";
 import Servicos from "@/components/Servicos";
 import Cases from "@/components/Cases";
 import Parcerias from "@/components/Parcerias";
+import Contato from "@/components/Contato";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
         <Servicos/>
         <Cases/>
         <Parcerias/>
+        <Contato/>
 
 
     </div>

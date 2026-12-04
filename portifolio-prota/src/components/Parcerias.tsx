@@ -210,7 +210,7 @@ function Underline() {
 export default function Parcerias() {
   return (
     <section
-      id="parceiras"
+      id="parcerias"
       aria-labelledby="parcerias-titulo"
       className="relative overflow-hidden bg-gradient-to-b from-[#0050AD] to-[#002147] pb-28 pt-24 md:pb-36 md:pt-28"
     >
