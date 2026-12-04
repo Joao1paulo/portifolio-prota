@@ -411,7 +411,7 @@ export default function Contato() {
       />
 
       {/* conteúdo */}
-      <div className="relative z-20 mx-auto flex max-w-6xl flex-col items-center px-6 text-center">
+      <div className="relative z-20 mx-auto flex max-w-6xl flex-col items-center px-4 text-center sm:px-6">
         <p
           className={`${BODY_FONT} flex flex-col items-center text-[clamp(0.85rem,4.2vw,1.875rem)] font-bold leading-snug tracking-tight text-white ${reveal(inView)}`}
         >
@@ -434,11 +434,11 @@ export default function Contato() {
               {/* borda branca rasgada aparecendo atrás */}
               <div
                 aria-hidden
-                className="absolute -inset-x-3 -inset-y-1.5 bg-white md:-inset-x-5"
+                className="absolute -inset-x-2 -inset-y-1.5 bg-white sm:-inset-x-3 md:-inset-x-5"
                 style={{ clipPath: orangeBack }}
               />
               <div
-                className="relative px-6 py-3 md:px-14 md:py-5"
+                className="relative px-3 py-3 sm:px-6 md:px-14 md:py-5"
                 style={{
                   background: `linear-gradient(170deg, #FFA02E 0%, ${ORANGE} 55%, #F27F00 100%)`,
                   clipPath: orangeFront,
@@ -447,7 +447,7 @@ export default function Contato() {
                 <h2
                   id="contato-titulo"
                   aria-label="Protagonismo?"
-                  className={`${CONDENSED_FONT} flex select-none text-[clamp(2.75rem,12.5vw,10rem)] uppercase leading-[1.05] tracking-tight`}
+                  className={`${CONDENSED_FONT} flex select-none justify-center whitespace-nowrap text-[clamp(2rem,calc((100vw_-_3.5rem)/6.6),10rem)] font-bold uppercase leading-[1.05] tracking-tight [-webkit-text-stroke:1px_currentColor] md:font-normal md:text-[clamp(2.75rem,12.5vw,10rem)] md:[-webkit-text-stroke:0]`}
                   style={{ color: NAVY }}
                 >
                   {TITLE.split("").map((char, i) => (
