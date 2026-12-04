@@ -6,7 +6,7 @@ const BASE_ROTATE = -3; // inclinação padrão da polaroid (graus)
 
 /*
   Stickers de fundo. Medidas em % da seção:
-  - w / left / top  = desktop (lg+). Negativos ou >100 são cortados pela borda
+  - w / left / top  = desktop (lg+). Mantenha left+w < ~96 e top com folga para não encostar na borda
   - m               = versão mobile (opcional). Sem "m" o sticker só aparece no desktop
   - rotate          = inclinação base (graus)
   - depth           = intensidade do parallax com o mouse (px). Maior = "mais perto"
@@ -28,17 +28,17 @@ type Sticker = {
 };
 
 const STICKERS: Sticker[] = [
-  // topo esquerdo (cortado) — aponta para a polaroid
-  { src: "/stickers/mao-apontando.png", w: 11.5, left: -1, top: -1, depth: 22, dur: 7, delay: 0, amp: 8, tilt: 2, m: { w: 30, left: -8, top: -1 } },
-  { src: "/stickers/camera.png", w: 6.8, left: 10.6, top: 13.5, depth: 12, dur: 6, delay: -2, amp: 10, tilt: 3 },
+  // topo esquerdo — aponta para a polaroid
+  { src: "/stickers/mao-apontando.png", w: 11.5, left: 2.5, top: 3, depth: 22, dur: 7, delay: 0, amp: 8, tilt: 2, m: { w: 28, left: 4, top: 2 } },
+  { src: "/stickers/camera.png", w: 6.8, left: 13.5, top: 16, depth: 12, dur: 6, delay: -2, amp: 10, tilt: 3 },
   { src: "/stickers/claquete.png", w: 9.5, left: 4.8, top: 37.5, depth: 16, dur: 8, delay: -4, amp: 9, tilt: -2 },
-  // base esquerda (cortado)
-  { src: "/stickers/filmagem.png", w: 16, left: 1, top: 72, depth: 26, dur: 9, delay: -1, amp: 7, tilt: 1.5 },
+  // base esquerda
+  { src: "/stickers/filmagem.png", w: 16, left: 3.5, top: 66, depth: 26, dur: 9, delay: -1, amp: 7, tilt: 1.5 },
   // topo direito
-  { src: "/stickers/notebook.png", w: 12.2, left: 82.3, top: 7.8, depth: 18, dur: 7.5, delay: -3, amp: 9, tilt: -2, m: { w: 34, left: 70, top: 2 } },
-  { src: "/stickers/coroa.png", w: 8.2, left: 90.3, top: 42, depth: 10, dur: 6.5, delay: -5, amp: 12, tilt: 4, m: { w: 20, left: 84, top: 46 } },
-  // base direita (cortado)
-  { src: "/stickers/lampada.png", w: 17, left: 84.5, top: 64.5, depth: 24, dur: 8.5, delay: -2.5, amp: 8, tilt: -1.5, m: { w: 36, left: 68, top: 90 } },
+  { src: "/stickers/notebook.png", w: 12.2, left: 80.5, top: 7.8, depth: 18, dur: 7.5, delay: -3, amp: 9, tilt: -2, m: { w: 30, left: 64, top: 3 } },
+  { src: "/stickers/coroa.png", w: 8.2, left: 87.5, top: 42, depth: 10, dur: 6.5, delay: -5, amp: 12, tilt: 4, m: { w: 18, left: 76, top: 46 } },
+  // base direita
+  { src: "/stickers/lampada.png", w: 15, left: 82.5, top: 60, depth: 24, dur: 8.5, delay: -2.5, amp: 8, tilt: -1.5, m: { w: 30, left: 64, top: 83 } },
 ];
 
 export default function NossaCausa() {
@@ -139,6 +139,12 @@ export default function NossaCausa() {
 
         {/* Luz âmbar atrás da polaroid */}
         <div className="absolute left-[8%] top-1/2 hidden h-[60%] w-[40%] -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(215,133,33,0.22),transparent)] blur-2xl lg:block" />
+
+        {/* Transição vinda da hero: começa em #00142B sólido (mesma cor do fim da
+            hero) e perde opacidade até revelar o degradê azul da seção.
+            Fica ANTES dos stickers no DOM, então eles continuam por cima.
+            -top-px evita uma linha fina de subpixel entre as seções. */}
+        <div className="absolute inset-x-0 -top-px h-48 bg-gradient-to-b from-[#00142B] via-[#00142B]/60 to-transparent md:h-64" />
 
         {/* Stickers: wrapper (posição + parallax) > reveal (pop-in) > img (flutuação) */}
         {STICKERS.map((s, i) => (
@@ -332,7 +338,7 @@ export default function NossaCausa() {
                 aria-hidden
                 className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full"
               />
-              <span className="relativ">Conhecer nossas soluções</span>
+              <span className="relative">Conhecer nossas soluções</span>
               <svg
                 aria-hidden
                 viewBox="0 0 24 24"

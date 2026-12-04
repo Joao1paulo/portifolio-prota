@@ -430,8 +430,17 @@ export default function HeroCarousel() {
         className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(0,20,43,.55)_100%)]"
       />
 
-      {/* Controles */}
-      <div className="absolute inset-x-0 bottom-0 z-40 flex items-center justify-between px-[5%] pb-6 md:pb-8">
+      {/* Transição para a próxima seção: o canto inferior perde opacidade até
+          virar #00142B sólido, a mesma cor em que o topo da NossaCausa começa.
+          Fica acima do grão/vinheta e abaixo dos controles (z-40).
+          -bottom-px evita uma linha fina de subpixel entre as seções. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -bottom-px z-[35] h-48 bg-gradient-to-b from-transparent via-[#00142B]/60 to-[#00142B] md:h-64"
+      />
+
+      {/* Controles (subidos um pouco para ficarem acima da área do degradê) */}
+      <div className="absolute inset-x-0 bottom-0 z-40 flex items-center justify-between px-[5%] pb-10 md:pb-12">
         {/* Sliders: a barra ativa alonga e se preenche; ao terminar, avança */}
         <div className="flex items-center gap-2">
           {slides.map((slide, i) => (
