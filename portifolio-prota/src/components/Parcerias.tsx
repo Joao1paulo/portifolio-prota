@@ -228,7 +228,7 @@ export default function Parcerias() {
                 style={{ clipPath: cardBack }}
               />
               <div
-                className="relative px-12 pb-10 pt-8 md:px-20 md:pb-12 md:pt-10"
+                className="relative px-10 pb-9 pt-7 sm:px-12 sm:pb-10 sm:pt-8 md:px-20 md:pb-12 md:pt-10"
                 style={{ ...notebookPaper(28), clipPath: cardFront }}
               >
                 {/* margem vermelha do caderno */}
@@ -238,23 +238,23 @@ export default function Parcerias() {
                 />
 
                 <p
-                  className={`${SERIF_FONT} text-sm italic text-[#1F5FBF] md:text-base`}
+                  className={`${SERIF_FONT} text-xs italic text-[#1F5FBF] sm:text-sm md:text-base`}
                 >
                   Marcas que assumiram o protagonismo com a gente
                 </p>
 
                 <h2
                   id="parcerias-titulo"
-                  className="mt-2 flex items-baseline gap-3 leading-none md:gap-5"
+                  className="mt-2 flex items-baseline gap-2.5 leading-none sm:gap-3 md:gap-5"
                   style={{ color: NAVY }}
                 >
                   <span
-                    className={`${TITLE_FONT} text-5xl font-extrabold lowercase tracking-tight md:text-7xl`}
+                    className={`${TITLE_FONT} text-[2.5rem] font-extrabold lowercase tracking-tight sm:text-5xl md:text-7xl`}
                   >
                     Quem
                   </span>
                   <span
-                    className={`${SERIF_FONT} relative text-5xl font-normal italic md:text-7xl`}
+                    className={`${SERIF_FONT} relative text-[2.5rem] font-normal italic sm:text-5xl md:text-7xl`}
                   >
                     confia?
                     <Underline />
