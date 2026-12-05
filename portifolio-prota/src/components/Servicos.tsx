@@ -6,9 +6,12 @@ import type { CSSProperties, ReactElement } from "react";
 const O = "#D78521"; // âmbar da marca
 const W = "#FFFFFF";
 
+// no mobile (abaixo de sm) só os primeiros serviços aparecem; o resto vem com "Ver mais"
+const MOBILE_VISIBLE = 3;
+
 /* ------------------------------------------------------------------ */
-/*  ÍCONES — SVG próprio, cada um com sua animação (ativada no hover,  */
-/*  foco de teclado ou toque). As animações estão no CSS lá embaixo.   */
+/*  ÍCONES — SVG próprio, cada um com sua animação (ativada no hover). */
+/*  As animações estão no CSS lá embaixo.                              */
 /* ------------------------------------------------------------------ */
 
 const svgProps = {
@@ -123,7 +126,9 @@ function IconEdit() {
   );
 }
 
-/* Consultoria — bússola; a agulha oscila e encontra o norte */
+/* Consultoria — bússola; a agulha oscila e encontra o norte
+   (serviço comentado em SERVICES; o ícone fica guardado para quando voltar) */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function IconConsult() {
   return (
     <svg {...svgProps}>
@@ -233,11 +238,11 @@ const SERVICES: { title: string; desc: string; Icon: () => ReactElement }[] = [
     desc: "Cortes dinâmicos, color grading, motion e sound design envolvente.",
     Icon: IconEdit,
   },
-  {
-    title: "Consultoria",
-    desc: "Diagnóstico de comunicação, posicionamento e roteiro de crescimento.",
-    Icon: IconConsult,
-  },
+  // {
+  //   title: "Consultoria",
+  //   desc: "Diagnóstico de comunicação, posicionamento e roteiro de crescimento.",
+  //   Icon: IconConsult,
+  // },
   {
     title: "Cobertura de evento",
     desc: "Captação multi-câmera, aftermovies e entrega em tempo real.",
@@ -260,10 +265,10 @@ const TILES = [-5, 4, -3, 3, -4, 5, -3, 4, -5];
 const TAGS = [-2, 1.5, -1, 2, -1.5, 1, -2, 1.5, -1];
 
 /* ------------------------------------------------------------------ */
-/*  CSS (animações dos ícones + estados de hover/foco/toque)           */
+/*  CSS (animações dos ícones + estado de hover)                       */
 /* ------------------------------------------------------------------ */
 
-const ON = '.svc:is(:hover,:focus-visible,[data-on="true"])';
+const ON = ".svc:hover";
 
 const css = `
 /* ---- estado base ---- */
@@ -327,7 +332,11 @@ ${ON} .svc-scroll{animation:svc-scroll 2.4s ease-in-out infinite}
 ${ON} .svc-btn{animation:svc-press 2.4s ease-in-out infinite}
 ${ON} .svc-cursor{animation:svc-cursor 2.4s ease-in-out infinite}
 
+/* ---- entrada dos serviços revelados pelo "Ver mais" (mobile) ---- */
+.svc-in{animation:svc-in .6s cubic-bezier(.22,1,.36,1) both}
+
 /* ---- keyframes ---- */
+@keyframes svc-in{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes svc-heart{0%,100%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.95)}}
 @keyframes svc-float{0%{transform:translateY(6px) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-12px) scale(1.2);opacity:0}}
 @keyframes svc-spin{to{transform:rotate(360deg)}}
@@ -366,6 +375,7 @@ ${ON} .svc-cursor{animation:svc-cursor 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){
   .svc *{animation:none !important}
   .svc-tile,.svc-tag{transition:none !important}
+  .svc-in{animation:none}
 }
 `;
 
@@ -376,7 +386,7 @@ ${ON} .svc-cursor{animation:svc-cursor 2.4s ease-in-out infinite}
 export default function Servicos() {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
-  const [active, setActive] = useState<number | null>(null); // toque (mobile)
+  const [expanded, setExpanded] = useState(false); // "Ver mais" (mobile)
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -481,70 +491,102 @@ export default function Servicos() {
 
         </div>
 
-        {/* ============ GRADE DE SERVIÇOS ============ */}
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map(({ title, desc, Icon }, i) => (
-            <div
-              key={title}
-              className={reveal()}
-              style={{ transitionDelay: visible ? `${200 + i * 70}ms` : "0ms" }}
-            >
+        {/* ============ GRADE DE SERVIÇOS ============
+            flex-wrap + justify-center: a última linha, quando incompleta,
+            fica centralizada horizontalmente (em 2 ou 3 colunas). */}
+        <div id="servicos-lista" className="mt-14 flex flex-wrap justify-center gap-5">
+          {SERVICES.map(({ title, desc, Icon }, i) => {
+            const extra = i >= MOBILE_VISIBLE; // revelados pelo "Ver mais" no mobile
+            return (
               <div
-                tabIndex={0}
-                data-on={active === i}
-                onPointerDown={(e) => {
-                  if (e.pointerType === "touch") {
-                    setActive((a) => (a === i ? null : i));
-                  }
+                key={title}
+                className={`${reveal()} w-full sm:w-[calc((100%_-_1.25rem)/2)] lg:w-[calc((100%_-_2.5rem)/3)] ${
+                  extra && !expanded ? "hidden sm:block" : ""
+                } ${extra && expanded ? "svc-in" : ""}`}
+                style={{
+                  transitionDelay: visible ? `${200 + i * 70}ms` : "0ms",
+                  ...(extra && expanded
+                    ? { animationDelay: `${(i - MOBILE_VISIBLE) * 90}ms` }
+                    : {}),
                 }}
-                onPointerMove={spotlight}
-                className="svc group relative flex h-full cursor-pointer gap-4 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-5 outline-none backdrop-blur-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-[#D78521]/60 hover:bg-white/[0.08] hover:shadow-[0_22px_50px_rgba(0,10,40,0.5)] focus-visible:ring-2 focus-visible:ring-[#D78521]"
               >
-                {/* holofote */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                  style={{
-                    background:
-                      "radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(215,133,33,.22), transparent 70%)",
-                  }}
-                />
-
-                {/* número */}
-                <span className="svc-num absolute right-4 top-3 font-nura text-xs text-white/25 transition-colors duration-300">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-
-                {/* ícone */}
                 <div
-                  className="svc-tile relative grid h-[78px] w-[78px] shrink-0 place-items-center rounded-[22px] border-[3px] border-white bg-gradient-to-br from-[#07306B] to-[#001634] p-[16px] shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-all duration-500 ease-out sm:h-[88px] sm:w-[88px]"
-                  style={{ "--tilt": `${TILES[i]}deg` } as CSSProperties}
+                  onPointerMove={spotlight}
+                  className="svc group relative flex h-full cursor-default gap-4 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-[#D78521]/60 hover:bg-white/[0.08] hover:shadow-[0_22px_50px_rgba(0,10,40,0.5)]"
                 >
-                  <Icon />
-                </div>
+                  {/* holofote */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                    style={{
+                      background:
+                        "radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(215,133,33,.22), transparent 70%)",
+                    }}
+                  />
 
-                {/* texto */}
-                <div className="relative min-w-0 pt-1">
-                  <h3
-                    className="svc-tag inline-block bg-white px-3 py-1 font-nura text-[15px] leading-tight text-[#001B44] transition-all duration-300"
-                    style={
-                      {
-                        "--tag-tilt": `${TAGS[i]}deg`,
-                        clipPath:
-                          "polygon(0 6%,8% 0,30% 5%,55% 0,80% 5%,100% 0,99% 50%,100% 100%,70% 95%,45% 100%,20% 94%,0 100%,1% 50%)",
-                      } as CSSProperties
-                    }
+                  {/* número */}
+                  <span className="svc-num absolute right-4 top-3 font-nura text-xs text-white/25 transition-colors duration-300">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+
+                  {/* ícone */}
+                  <div
+                    className="svc-tile relative grid h-[78px] w-[78px] shrink-0 place-items-center rounded-[22px] border-[3px] border-white bg-gradient-to-br from-[#07306B] to-[#001634] p-[16px] shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-all duration-500 ease-out sm:h-[88px] sm:w-[88px]"
+                    style={{ "--tilt": `${TILES[i]}deg` } as CSSProperties}
                   >
-                    {title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-white/80">
-                    {desc}
-                  </p>
+                    <Icon />
+                  </div>
+
+                  {/* texto */}
+                  <div className="relative min-w-0 pt-1">
+                    <h3
+                      className="svc-tag inline-block bg-white px-3 py-1 font-nura text-[15px] leading-tight text-[#001B44] transition-all duration-300"
+                      style={
+                        {
+                          "--tag-tilt": `${TAGS[i]}deg`,
+                          clipPath:
+                            "polygon(0 6%,8% 0,30% 5%,55% 0,80% 5%,100% 0,99% 50%,100% 100%,70% 95%,45% 100%,20% 94%,0 100%,1% 50%)",
+                        } as CSSProperties
+                      }
+                    >
+                      {title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-white/80">
+                      {desc}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+
+        {/* ============ "VER MAIS" (só no mobile, some depois de abrir) ============ */}
+        {!expanded && SERVICES.length > MOBILE_VISIBLE && (
+          <div className={`mt-8 flex justify-center sm:hidden ${reveal()}`}>
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              aria-expanded={expanded}
+              aria-controls="servicos-lista"
+              className="group inline-flex items-center gap-2 rounded-full border-2 border-[#D78521] bg-[#D78521]/10 px-8 py-3 text-base font-bold text-white backdrop-blur-sm transition duration-300 hover:bg-[#D78521] hover:text-[#001B44] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              Ver mais
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5 transition-transform duration-300 group-hover:translate-y-0.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
