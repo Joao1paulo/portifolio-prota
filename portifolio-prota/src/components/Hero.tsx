@@ -45,6 +45,16 @@ const EASE = "ease-[cubic-bezier(.22,1,.36,1)]";
 const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
 
 // ---------------------------------------------------------------------------
+// Degradê de opacidade na base da Hero: a máscara é aplicada em TODA a pilha de
+// slides (imagem, iluminação, grão e vinheta), então a Hero some suavemente e
+// deixa aparecer o que está atrás dela (o topo da NossaCausa). Vários pontos
+// intermediários deixam a curva suave, sem "faixa" visível.
+// Os controles ficam fora da máscara, para não perder opacidade.
+// ---------------------------------------------------------------------------
+const BOTTOM_FADE =
+  "linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,.92) 66%, rgba(0,0,0,.75) 74%, rgba(0,0,0,.5) 82%, rgba(0,0,0,.25) 90%, rgba(0,0,0,.08) 96%, transparent 100%)";
+
+// ---------------------------------------------------------------------------
 // Texto "sendo escrito": cada letra entra em sequência (sobe, desfoca → nítido)
 // com um cursor âmbar que salta de letra em letra, passa da linha de apoio para
 // a palavra destaque e, no fim, pisca duas vezes e some. O ritmo tem uma
@@ -350,97 +360,95 @@ export default function HeroCarousel() {
         const dx = e.clientX - startX.current;
         if (Math.abs(dx) > 60) (dx < 0 ? next : previous)();
       }}
-      className="hero relative h-[90vh] min-h-[560px] w-full touch-pan-y overflow-hidden bg-[#00142B] outline-none"
+      // z-10 + margem negativa: a base da Hero (já transparente) se sobrepõe ao topo
+      // da NossaCausa, então as duas seções se misturam em vez de terem um corte reto.
+      className="hero relative z-10 -mb-16 h-[90vh] min-h-[560px] w-full touch-pan-y overflow-hidden bg-transparent outline-none md:-mb-24"
     >
-      {slides.map((slide, i) => {
-        const isActive = i === current;
-        const isPrev = i === prev;
-        const shown = isActive || isPrev;
-        const textShown = ready && shown;
-        const tl = timelines[i];
+      {/* Pilha visual da Hero: tudo aqui some gradualmente na base (máscara) */}
+      <div
+        className="absolute inset-0"
+        style={{ maskImage: BOTTOM_FADE, WebkitMaskImage: BOTTOM_FADE }}
+      >
+        {slides.map((slide, i) => {
+          const isActive = i === current;
+          const isPrev = i === prev;
+          const shown = isActive || isPrev;
+          const textShown = ready && shown;
+          const tl = timelines[i];
 
-        return (
-          <div
-            key={slide.image}
-            aria-hidden={!isActive}
-            className={`hero-slide absolute inset-0 ${
-              isActive
-                ? "transition-[clip-path] duration-[1100ms] ease-[cubic-bezier(.77,0,.18,1)]"
-                : ""
-            }`}
-            style={{
-              clipPath: shown ? slide.open : slide.closed,
-              zIndex: isActive ? 20 : isPrev ? 10 : 0,
-            }}
-          >
-            {/* Imagem preenchendo 100% do slide, com zoom lento */}
-            <div className={`absolute inset-0 ${shown ? "hero-zoom" : ""}`}>
-              <Image
-                src={slide.image}
-                alt=""
-                fill
-                sizes="100vw"
-                priority={i === 0}
-                className="object-cover object-center brightness-[.8] contrast-110"
-              />
-            </div>
-
-            {/* Iluminação: degradê da marca + sombra lateral para dar contraste ao texto */}
-            <div className="absolute inset-0 bg-linear-to-b from-[#0050AD] to-[#002147] opacity-60 mix-blend-multiply" />
-            <div className="absolute inset-0 bg-linear-to-r from-[#00142B]/90 via-[#002147]/55 to-transparent" />
-            <div className="absolute inset-0 bg-linear-to-t from-[#00142B]/85 via-transparent to-[#00142B]/35" />
-
-            {/* Texto: setup pequeno (Poppins 500) → palavra destaque grande (Nura 800) */}
+          return (
             <div
-              className={`relative z-10 flex h-full items-center px-[5%] pb-24 pt-24 transition-opacity duration-500 ${
-                isActive ? "opacity-100" : "opacity-0"
+              key={slide.image}
+              aria-hidden={!isActive}
+              className={`hero-slide absolute inset-0 ${
+                isActive
+                  ? "transition-[clip-path] duration-[1100ms] ease-[cubic-bezier(.77,0,.18,1)]"
+                  : ""
               }`}
+              style={{
+                clipPath: shown ? slide.open : slide.closed,
+                zIndex: isActive ? 20 : isPrev ? 10 : 0,
+              }}
             >
-              <h2 className="max-w-4xl font-nura leading-[1.02] text-white drop-shadow-[0_4px_24px_rgba(0,20,43,.5)]">
-                <span className="block font-sans text-[clamp(1.1rem,2vw,1.75rem)] font-medium leading-[1.25]">
-                  <Typed
-                    text={slide.before}
-                    shown={textShown}
-                    start={SUPPORT_START}
-                    step={SUPPORT_STEP}
-                    hold={tl.supportHold}
-                  />
-                </span>
-                <HighlightWord
-                  text={slide.highlight}
-                  shown={textShown}
-                  start={tl.hStart}
-                  sweep={tl.sweep}
-                  cornersAt={tl.corners}
+              {/* Imagem preenchendo 100% do slide, com zoom lento */}
+              <div className={`absolute inset-0 ${shown ? "hero-zoom" : ""}`}>
+                <Image
+                  src={slide.image}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  priority={i === 0}
+                  className="object-cover object-center brightness-[.8] contrast-110"
                 />
-              </h2>
+              </div>
+
+              {/* Iluminação: degradê da marca + sombra lateral para dar contraste ao texto */}
+              <div className="absolute inset-0 bg-linear-to-b from-[#0050AD] to-[#002147] opacity-60 mix-blend-multiply" />
+              <div className="absolute inset-0 bg-linear-to-r from-[#00142B]/90 via-[#002147]/55 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-[#00142B]/85 via-transparent to-[#00142B]/35" />
+              {/* Texto: setup pequeno (Poppins 500) → palavra destaque grande (Nura 800) */}
+              <div
+                className={`relative z-10 flex h-full items-center px-[5%] pb-24 pt-24 transition-opacity duration-500 ${
+                  isActive ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                <h2 className="max-w-4xl font-nura leading-[1.02] text-white drop-shadow-[0_4px_24px_rgba(0,20,43,.5)]">
+                  <span className="block font-sans text-[clamp(1.1rem,2vw,1.75rem)] font-medium leading-[1.25]">
+                    <Typed
+                      text={slide.before}
+                      shown={textShown}
+                      start={SUPPORT_START}
+                      step={SUPPORT_STEP}
+                      hold={tl.supportHold}
+                    />
+                  </span>
+                  <HighlightWord
+                    text={slide.highlight}
+                    shown={textShown}
+                    start={tl.hStart}
+                    sweep={tl.sweep}
+                    cornersAt={tl.corners}
+                  />
+                </h2>
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
 
-      {/* Grão e vinheta por cima de tudo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-30 opacity-[.16] mix-blend-overlay"
-        style={{ backgroundImage: GRAIN }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(0,20,43,.55)_100%)]"
-      />
+        {/* Grão e vinheta por cima dos slides (também dentro da máscara) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 opacity-[.16] mix-blend-overlay"
+          style={{ backgroundImage: GRAIN }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(0,20,43,.55)_100%)]"
+        />
+      </div>
 
-      {/* Transição para a próxima seção: o canto inferior perde opacidade até
-          virar #00142B sólido, a mesma cor em que o topo da NossaCausa começa.
-          Fica acima do grão/vinheta e abaixo dos controles (z-40).
-          -bottom-px evita uma linha fina de subpixel entre as seções. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -bottom-px z-[35] h-48 bg-gradient-to-b from-transparent via-[#00142B]/60 to-[#00142B] md:h-64"
-      />
-
-      {/* Controles (subidos um pouco para ficarem acima da área do degradê) */}
-      <div className="absolute inset-x-0 bottom-0 z-40 flex items-center justify-between px-[5%] pb-10 md:pb-12">
+      {/* Controles: fora da máscara e um pouco mais altos, para ficarem na área ainda opaca */}
+      <div className="absolute inset-x-0 bottom-0 z-40 flex items-center justify-between px-[5%] pb-16 md:pb-24">
         {/* Sliders: a barra ativa alonga e se preenche; ao terminar, avança */}
         <div className="flex items-center gap-2">
           {slides.map((slide, i) => (

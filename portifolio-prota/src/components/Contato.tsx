@@ -343,23 +343,8 @@ export default function Contato() {
       id="contato"
       ref={sectionRef}
       aria-labelledby="contato-titulo"
-      className="relative overflow-hidden bg-gradient-to-b from-[#0050AD] to-[#002147] pb-44 pt-28 md:pb-56 md:pt-36"
+      className="relative overflow-hidden pb-44 pt-28 md:pb-56 md:pt-36"
     >
-      {/* textura de pontos sutil, igual às outras seções */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      />
-      {/* brilho central atrás do título */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[38%] h-[60vw] max-h-[720px] w-[60vw] max-w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2D7BE0]/30 blur-3xl"
-      />
-
       {/* papéis rasgados nos cantos inferiores */}
       <CornerPaper side="left" inView={inView} />
       <CornerPaper side="right" inView={inView} />

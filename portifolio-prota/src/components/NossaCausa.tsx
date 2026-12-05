@@ -111,7 +111,7 @@ export default function NossaCausa() {
       ref={sectionRef}
       onMouseMove={handleSectionMove}
       onMouseLeave={handleSectionLeave}
-      className="relative overflow-hidden bg-gradient-to-br from-[#0050AD] to-[#002147] px-6 py-24 text-white lg:py-32"
+      className="relative overflow-hidden px-6 py-24 text-white lg:py-32"
     >
       {/* Keyframes da flutuação dos stickers (pode mover para o globals.css) */}
       <style>{`
@@ -134,18 +134,6 @@ export default function NossaCausa() {
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 select-none"
       >
-        {/* Trama de pontos: eco do halftone dos stickers */}
-        <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1.4px)] bg-[length:20px_20px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-
-        {/* Luz âmbar atrás da polaroid */}
-        <div className="absolute left-[8%] top-1/2 hidden h-[60%] w-[40%] -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(215,133,33,0.22),transparent)] blur-2xl lg:block" />
-
-        {/* Transição vinda da hero: começa em #00142B sólido (mesma cor do fim da
-            hero) e perde opacidade até revelar o degradê azul da seção.
-            Fica ANTES dos stickers no DOM, então eles continuam por cima.
-            -top-px evita uma linha fina de subpixel entre as seções. */}
-        <div className="absolute inset-x-0 -top-px h-48 bg-gradient-to-b from-[#00142B] via-[#00142B]/60 to-transparent md:h-64" />
-
         {/* Stickers: wrapper (posição + parallax) > reveal (pop-in) > img (flutuação) */}
         {STICKERS.map((s, i) => (
           <div

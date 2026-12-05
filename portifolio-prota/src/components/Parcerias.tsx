@@ -212,18 +212,8 @@ export default function Parcerias() {
     <section
       id="parcerias"
       aria-labelledby="parcerias-titulo"
-      className="relative overflow-hidden bg-gradient-to-b from-[#0050AD] to-[#002147] pb-28 pt-24 md:pb-36 md:pt-28"
+      className="relative overflow-hidden pb-28 pt-24 md:pb-36 md:pt-28"
     >
-      {/* textura de pontos sutil, igual às outras seções */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      />
-
       {/* Título em papel de caderno rasgado */}
       <div className="relative mx-auto flex max-w-6xl justify-center px-6">
         <div className="relative -rotate-1">

@@ -217,27 +217,9 @@ export default function Cases() {
       id="cases"
       ref={sectionRef}
       aria-labelledby="cases-titulo"
-      className="relative overflow-hidden bg-gradient-to-b from-[#0050AD] via-[#003C8C] to-[#002147] px-6 py-24 text-white lg:py-32"
+      className="relative overflow-hidden px-6 py-24 text-white lg:py-32"
     >
       <style>{css}</style>
-
-      {/* fundo: pontilhado sutil + brilhos */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage: "radial-gradient(#fff 1px, transparent 1px)",
-          backgroundSize: "22px 22px",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-[#D78521]/10 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-40 bottom-20 h-96 w-96 rounded-full bg-[#0050AD]/40 blur-3xl"
-      />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         {/* ============ CABEÇALHO ============ */}

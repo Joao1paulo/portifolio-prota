@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #00142b;
+  --foreground: #ffffff;
 }
 
 @theme inline {
@@ -14,19 +14,165 @@
   --font-nura: var(--font-nura), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
+.page-background__base {
+  z-index: 0;
+  background: linear-gradient(180deg, #00142b 0%, #002147 48%, #0050ad 100%);
+}
+
+.page-background__wash {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+.page-background__wash--hero {
+  opacity: var(--tone-hero, 1);
+  background: linear-gradient(180deg, rgba(0, 20, 43, 0.38), rgba(0, 20, 43, 0.12));
+}
+
+.page-background__wash--cause {
+  opacity: var(--tone-cause, 0);
+  background: linear-gradient(180deg, rgba(0, 33, 71, 0.12), rgba(0, 33, 71, 0.4));
+}
+
+.page-background__wash--blue {
+  opacity: var(--tone-blue, 0);
+  background: linear-gradient(180deg, rgba(0, 80, 173, 0.08), rgba(0, 33, 71, 0.22));
+}
+
+.page-background__wash--contact {
+  opacity: var(--tone-contact, 0);
+  background:
+    radial-gradient(ellipse at 78% 72%, rgba(215, 133, 33, 0.1), transparent 50%),
+    linear-gradient(180deg, rgba(0, 33, 71, 0.12), rgba(0, 20, 43, 0.28));
+}
+
+.page-background__blob {
+  z-index: 1;
+  border-radius: 62% 38% 55% 45% / 43% 58% 42% 57%;
+  filter: blur(68px);
+  will-change: transform;
+}
+
+.page-background__blob--one {
+  top: -24%;
+  left: -18%;
+  width: 68vw;
+  height: 66vh;
+  background: radial-gradient(ellipse at center, rgba(45, 123, 224, 0.38), transparent 70%);
+  animation: page-drift-one 38s ease-in-out infinite alternate;
+}
+
+.page-background__blob--two {
+  top: 16%;
+  right: -24%;
+  width: 72vw;
+  height: 62vh;
+  border-radius: 38% 62% 44% 56% / 56% 42% 58% 44%;
+  background: radial-gradient(ellipse at center, rgba(0, 80, 173, 0.42), transparent 72%);
+  animation: page-drift-two 51s ease-in-out infinite alternate;
+}
+
+.page-background__blob--three {
+  top: 45%;
+  left: 5%;
+  width: 66vw;
+  height: 65vh;
+  border-radius: 48% 52% 63% 37% / 57% 43% 57% 43%;
+  background: radial-gradient(ellipse at center, rgba(45, 123, 224, 0.24), transparent 72%);
+  animation: page-drift-three 44s ease-in-out infinite alternate;
+}
+
+.page-background__blob--four {
+  right: 4%;
+  bottom: -34%;
+  width: 70vw;
+  height: 64vh;
+  border-radius: 56% 44% 38% 62% / 43% 60% 40% 57%;
+  background: radial-gradient(ellipse at center, rgba(191, 214, 245, 0.14), transparent 70%);
+  animation: page-drift-four 59s ease-in-out infinite alternate;
+}
+
+.page-background__blob--amber {
+  top: 56%;
+  left: 42%;
+  width: 42vw;
+  height: 38vh;
+  border-radius: 42% 58% 60% 40% / 58% 42% 58% 42%;
+  background: radial-gradient(ellipse at center, rgba(215, 133, 33, 0.22), transparent 72%);
+  opacity: 0.44;
+  animation: page-drift-amber 32s ease-in-out infinite alternate;
+}
+
+.page-background__halftone,
+.page-background__grain {
+  z-index: 3;
+}
+
+.page-background__halftone {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.42;
+}
+
+.page-background__grain {
+  background-size: 240px 240px;
+  mix-blend-mode: soft-light;
+  opacity: 0.08;
+}
+
+@keyframes page-drift-one {
+  to { transform: translate3d(8vw, 5vh, 0) rotate(12deg); }
+}
+
+@keyframes page-drift-two {
+  to { transform: translate3d(-7vw, 8vh, 0) rotate(-14deg); }
+}
+
+@keyframes page-drift-three {
+  to { transform: translate3d(9vw, -6vh, 0) rotate(10deg); }
+}
+
+@keyframes page-drift-four {
+  to { transform: translate3d(-8vw, -7vh, 0) rotate(-12deg); }
+}
+
+@keyframes page-drift-amber {
+  to { transform: translate3d(4vw, -5vh, 0) rotate(16deg); }
+}
+
+@media (max-width: 767px) {
+  .page-background__blob {
+    filter: blur(32px);
+  }
+
+  .page-background__blob--three,
+  .page-background__blob--four {
+    display: none;
+  }
+
+  .page-background__halftone {
+    background-size: 28px 28px;
+    opacity: 0.32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-background__blob {
+    animation: none;
+    will-change: auto;
+  }
+
+  .page-background__wash {
+    transition: none;
+  }
+}
 
 
 
