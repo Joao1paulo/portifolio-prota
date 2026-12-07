@@ -166,11 +166,21 @@ function Sticker({ src, width, height, className, rotate, depth, float, delay, i
   );
 }
 
-function Tape({ className = "" }: { className?: string }) {
+/**
+ * Fita adesiva. O tamanho vem de `sizeClass` (e não de `className`) para poder
+ * ser trocado por completo, sem brigar com as classes de tamanho padrão.
+ */
+function Tape({
+  className = "",
+  sizeClass = "h-8 w-24 md:h-10 md:w-32",
+}: {
+  className?: string;
+  sizeClass?: string;
+}) {
   return (
     <div
       aria-hidden
-      className={`absolute z-10 h-8 w-24 shadow-[0_4px_8px_-2px_rgba(0,20,60,0.35)] md:h-10 md:w-32 ${className}`}
+      className={`absolute z-10 shadow-[0_4px_8px_-2px_rgba(0,20,60,0.35)] ${sizeClass} ${className}`}
       style={{
         background: "linear-gradient(135deg, rgba(247,190,92,0.92) 0%, rgba(226,157,52,0.9) 55%, rgba(247,190,92,0.88) 100%)",
         clipPath:
@@ -411,7 +421,11 @@ export default function Contato() {
           }`}
           style={{ transitionDelay: "150ms" }}
         >
-          <Tape className="-top-4 left-[58%] -translate-x-1/2 rotate-2 md:-top-5" />
+          {/* fita menor no mobile (h-5 w-16), tamanho original a partir do md */}
+          <Tape
+            sizeClass="h-5 w-16 sm:h-8 sm:w-24 md:h-10 md:w-32"
+            className="-top-3 left-[58%] -translate-x-1/2 rotate-2 sm:-top-4 md:-top-5"
+          />
           <Sparks />
 
           <div className="contato-paper" style={{ filter: "drop-shadow(0 18px 26px rgba(0, 12, 40, 0.45))" }}>
@@ -429,10 +443,13 @@ export default function Contato() {
                   clipPath: orangeFront,
                 }}
               >
+                {/* Anton só tem peso 400: sem font-bold e sem text-stroke (que engordavam e
+                    distorciam as letras) e com font-synthesis desligado para o navegador
+                    não fabricar um "negrito" falso. */}
                 <h2
                   id="contato-titulo"
                   aria-label="Protagonismo?"
-                  className={`${CONDENSED_FONT} flex select-none justify-center whitespace-nowrap text-[clamp(2rem,calc((100vw_-_3.5rem)/6.6),10rem)] font-bold uppercase leading-[1.05] tracking-tight [-webkit-text-stroke:1px_currentColor] md:font-normal md:text-[clamp(2.75rem,12.5vw,10rem)] md:[-webkit-text-stroke:0]`}
+                  className={`${CONDENSED_FONT} flex select-none justify-center whitespace-nowrap text-[clamp(2rem,calc((100vw_-_3.5rem)/6.6),10rem)] font-normal uppercase leading-[1.05] tracking-tight [font-synthesis:none] md:text-[clamp(2.75rem,12.5vw,10rem)]`}
                   style={{ color: NAVY }}
                 >
                   {TITLE.split("").map((char, i) => (
