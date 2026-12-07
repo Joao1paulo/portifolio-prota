@@ -11,7 +11,11 @@ import Image from "next/image";
 const TITLE_SMALL = "Alguns exemplos dos nossos serviços"; // linha pequena, acima do título
 const TITLE_MAIN = "Nossos "; // título principal, em negrito
 const TITLE_HIGHLIGHT = "Cases"; // palavra em itálico com sublinhado âmbar
-const BUTTON_LABEL = "Ver mais";
+const BUTTON_LABEL = "Ver mais"; // botão que aparece sobre a mídia de cada card
+const MORE_LABEL = "Ver mais"; // botão abaixo da lista (só no mobile)
+
+// no mobile (abaixo de sm) só os primeiros cases aparecem; o resto vem com o botão acima
+const MOBILE_VISIBLE = 3;
 
 // Padrões usados quando o case não define o próprio valor
 const DEFAULT_LINK = "https://www.instagram.com/p/DVeTXYjlG-s/";
@@ -174,6 +178,7 @@ export default function Cases() {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [filter, setFilter] = useState<Filter>("todos");
+  const [expanded, setExpanded] = useState(false); // "Ver mais" (mobile)
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -284,7 +289,10 @@ export default function Cases() {
                 key={f.id}
                 type="button"
                 aria-pressed={filter === f.id}
-                onClick={() => setFilter(f.id)}
+                onClick={() => {
+                  setFilter(f.id);
+                  setExpanded(false); // ao trocar de filtro, o mobile volta a mostrar só os primeiros
+                }}
                 className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D78521] sm:px-5 sm:text-sm ${
                   filter === f.id
                     ? "bg-[#D78521] text-[#001B44] shadow-lg shadow-black/20"
@@ -298,17 +306,25 @@ export default function Cases() {
         </div>
 
         {/* ============ GRID DE CASES ============ */}
-        <div className="mt-14 grid grid-flow-dense grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          id="cases-grid"
+          className="mt-14 grid grid-flow-dense grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {items.map((c, n) => {
             const href = c.href ?? DEFAULT_LINK;
+            const extra = n >= MOBILE_VISIBLE; // revelados pelo "Ver mais" no mobile
+            const delay =
+              extra && expanded ? (n - MOBILE_VISIBLE) * 90 : n * 70;
             return (
               <div
                 key={`${filter}-${c.i}`}
-                className={`case-wrap ${c.wide ? "sm:col-span-2" : ""}`}
+                className={`case-wrap ${c.wide ? "sm:col-span-2" : ""} ${
+                  extra && !expanded ? "hidden sm:block" : ""
+                }`}
                 style={{
                   opacity: visible ? undefined : 0,
                   animation: visible
-                    ? `case-in .7s cubic-bezier(.2,.8,.2,1) ${n * 70}ms both`
+                    ? `case-in .7s cubic-bezier(.2,.8,.2,1) ${delay}ms both`
                     : undefined,
                 }}
               >
@@ -398,6 +414,33 @@ export default function Cases() {
             );
           })}
         </div>
+
+        {/* ============ "VER MAIS" (só no mobile, some depois de abrir) ============ */}
+        {!expanded && items.length > MOBILE_VISIBLE && (
+          <div className={`mt-10 flex justify-center sm:hidden ${fade}`}>
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              aria-expanded={expanded}
+              aria-controls="cases-grid"
+              className="group inline-flex items-center gap-2 rounded-full border-2 border-[#D78521] bg-[#D78521]/10 px-8 py-3 text-base font-bold text-white backdrop-blur-sm transition duration-300 hover:bg-[#D78521] hover:text-[#001B44] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              {MORE_LABEL}
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5 transition-transform duration-300 group-hover:translate-y-0.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
